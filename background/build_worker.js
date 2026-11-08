@@ -1,14 +1,9 @@
 // Сериализуется через Function.prototype.toString — без ручного экранирования.
 
-function __tzGuardWorkerPatch(TARGET_TIMEZONE, TARGET_UA) {
+function __tzGuardWorkerPatch(TARGET_TIMEZONE, TARGET_UA, TARGET_LANG) {
   'use strict';
   try {
-    var langMap = {
-      'Europe/Helsinki': 'fi-FI', 'Europe/Moscow': 'ru-RU', 'Europe/London': 'en-GB',
-      'Europe/Berlin': 'de-DE', 'Europe/Kyiv': 'uk-UA', 'America/New_York': 'en-US',
-      'America/Los_Angeles': 'en-US', 'Asia/Dubai': 'ar-AE', 'Asia/Tokyo': 'ja-JP'
-    };
-    var SPOOFED_LANG = langMap[TARGET_TIMEZONE] || 'en-US';
+    var SPOOFED_LANG = TARGET_LANG || 'en-US';
     var SPOOFED_LANGS = Object.freeze([SPOOFED_LANG]);
 
     function getAppVersion(ua) {
@@ -332,6 +327,6 @@ function __tzGuardWorkerPatch(TARGET_TIMEZONE, TARGET_UA) {
   } catch (e) {}
 }
 
-export function buildWorkerPatchSource(tz, ua) {
-  return '(' + __tzGuardWorkerPatch.toString() + ')(' + JSON.stringify(tz) + ', ' + JSON.stringify(ua || '') + ');';
+export function buildWorkerPatchSource(tz, ua, lang) {
+  return '(' + __tzGuardWorkerPatch.toString() + ')(' + JSON.stringify(tz) + ', ' + JSON.stringify(ua || '') + ', ' + JSON.stringify(lang || '') + ');';
 }
