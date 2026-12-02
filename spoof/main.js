@@ -489,9 +489,14 @@
   };
 
   function spoofLanguagesList(lang) {
-    // Single language only — creepjs flags any extra/secondary languages
-    // in workers (default Firefox exposes exactly one here).
-    return Object.freeze([lang]);
+    // Must mirror the Accept-Language header ([full, base], e.g.
+    // header "en-US,en;q=0.9" <-> languages ["en-US","en"]).
+    // CreepJS flags header/JS mismatches, not the count itself.
+    var l = lang || 'en-US';
+    if (l === 'en') l = 'en-US';
+    var base = String(l).split('-')[0].split('_')[0];
+    if (!base || base.toLowerCase() === String(l).toLowerCase()) return Object.freeze([l]);
+    return Object.freeze([l, base]);
   }
 
   function getAppVersion(ua) {
@@ -542,7 +547,11 @@ function patchNativeLook(fn, name, length) {
     'use strict';
     try {
       var SPOOFED_LANG = TARGET_LANG || 'en-US';
-      var SPOOFED_LANGS = Object.freeze([SPOOFED_LANG]);
+      if (SPOOFED_LANG === 'en') SPOOFED_LANG = 'en-US';
+      var __base = String(SPOOFED_LANG).split('-')[0].split('_')[0];
+      var SPOOFED_LANGS = (!__base || __base.toLowerCase() === String(SPOOFED_LANG).toLowerCase())
+        ? Object.freeze([SPOOFED_LANG])
+        : Object.freeze([SPOOFED_LANG, __base]);
 
       function getAppVersion(ua) {
         if (!ua) return '';
@@ -868,7 +877,9 @@ function patchNativeLook(fn, name, length) {
   }
 
   function langFor(tz) {
-    return langMap[tz] || 'en-US';
+    var lang = langMap[tz] || 'en-US';
+    if (lang === 'en') return 'en-US';
+    return lang;
   }
 
   function buildWorkerPatchSource(tz, ua) {
@@ -1065,7 +1076,9 @@ function patchNativeLook(fn, name, length) {
       }
 
       var SPOOFED_LANG = langMap[TARGET_TIMEZONE] || 'en-US';
-      var SPOOFED_LANGS = Object.freeze([SPOOFED_LANG, 'en-US']);
+      // NOTE: navigator.languages is patched in spoofUserAgent() via
+      // spoofLanguagesList() ([full, base]); kept here for Intl defaults.
+      var SPOOFED_LANGS = spoofLanguagesList(SPOOFED_LANG);
 
       var OriginalDate = win.Date;
       var origValueOf = OriginalDate.prototype.valueOf;

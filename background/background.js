@@ -459,10 +459,23 @@ const langMap = {
     'UTC': 'en-US',
   };
 
+function spoofedLangFor(tz) {
+  const lang = langMap[tz] || 'en-US';
+  // Bare "en" (a few Antarctica/Indian zones) has no realistic bare
+  // header — normalize to en-US so header/JS stay in the same shape
+  // as every other zone ("en-US,en;q=0.9" <-> ["en-US","en"]).
+  if (lang === 'en') return 'en-US';
+  return lang;
+}
+
 function buildAcceptLanguage(tz) {
-  // Single language — must exactly mirror navigator.*(language|languages)
-  // of the spoofed locale (creepjs flags header/JS mismatches).
-  return langMap[tz] || 'en-US';
+  // Realistic Firefox format, e.g. "en-US,en;q=0.9" (never a bare "en-US").
+  // Must exactly mirror navigator.languages ([full, base]) — creepjs
+  // flags header/JS mismatches.
+  const lang = spoofedLangFor(tz);
+  const base = String(lang).split('-')[0].split('_')[0];
+  if (!base || base.toLowerCase() === String(lang).toLowerCase()) return lang;
+  return lang + ',' + base + ';q=0.9';
 }
 
 // ============================================================
@@ -795,7 +808,7 @@ browser.webRequest.onBeforeRequest.addListener(
       filter.ondata = (event) => {
         if (!injected) {
           injected = true;
-          filter.write(encoder.encode(buildWorkerPatchSource(currentTZ, currentUA, buildAcceptLanguage(currentTZ)) + '\n'));
+          filter.write(encoder.encode(buildWorkerPatchSource(currentTZ, currentUA, spoofedLangFor(currentTZ)) + '\n'));
           console.log('[TZ-GUARD bg] [Filter] Injected patch into SW script:', details.url);
         }
         filter.write(event.data);

@@ -4,7 +4,11 @@ function __tzGuardWorkerPatch(TARGET_TIMEZONE, TARGET_UA, TARGET_LANG) {
   'use strict';
   try {
     var SPOOFED_LANG = TARGET_LANG || 'en-US';
-    var SPOOFED_LANGS = Object.freeze([SPOOFED_LANG]);
+    if (SPOOFED_LANG === 'en') SPOOFED_LANG = 'en-US';
+    var __base = String(SPOOFED_LANG).split('-')[0].split('_')[0];
+    var SPOOFED_LANGS = (!__base || __base.toLowerCase() === String(SPOOFED_LANG).toLowerCase())
+      ? Object.freeze([SPOOFED_LANG])
+      : Object.freeze([SPOOFED_LANG, __base]);
 
     function getAppVersion(ua) {
       if (!ua) return '';

@@ -56,7 +56,7 @@ Service Workers cannot be patched via `blob:` URLs (forbidden by spec). Therefor
 ### HTTP Header Spoofing
 
 When **"Spoof HTTP Headers"** is enabled in the popup, the extension modifies outgoing request headers via `webRequest.onBeforeSendHeaders`:
-- **`Accept-Language`** — a single language tag derived from the selected timezone's language (e.g., `Europe/Moscow` → `ru-RU`), exactly matching the spoofed `navigator.languages`
+- **`Accept-Language`** — a realistic tag pair derived from the selected timezone's language (e.g., `Europe/Moscow` → `ru-RU,ru;q=0.9`), exactly matching the spoofed `navigator.languages` (`["ru-RU","ru"]`)
 - **`User-Agent`** — set to the custom UA if provided
 
 ### Site exceptions
